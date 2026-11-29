@@ -20,7 +20,7 @@ type Handler struct {
 
 
 // GET ME
-func (h *Handler) GetMe(res http.ResponseWriter, req *http.Request) {
+func (h *Handler) GetUser(res http.ResponseWriter, req *http.Request) {
 	userId, err := strconv.ParseInt(req.PathValue("id"), 10, 64)
 	if err != nil || userId <= 0 {
 		http.Error(res, "Invalid user id", http.StatusBadRequest)
@@ -39,21 +39,6 @@ func (h *Handler) GetMe(res http.ResponseWriter, req *http.Request) {
 		res.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(res).Encode(user)
 	}
-}
-
-// POST ME
-func (h *Handler) PostMe(res http.Response, req http.Request) {
-
-}
-
-// PATCH ME
-func (h *Handler) UpdateMe(res http.Response, req http.Request) {
-
-}
-
-// DELETE ME
-func (h *Handler) DeleteMe(res http.Response, req http.Request) {
-
 }
 
 
