@@ -18,7 +18,7 @@ type Handler struct {
 }
 
 
-
+//
 // GET ME
 func (h *Handler) GetUser(res http.ResponseWriter, req *http.Request) {
 	userId, err := strconv.ParseInt(req.PathValue("id"), 10, 64)
