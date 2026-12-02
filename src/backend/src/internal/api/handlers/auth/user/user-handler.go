@@ -3,8 +3,8 @@ package api
 import (
 	"context"
 	"encoding/json"
-	"net/http"
 	"privalocal/internal/store/auth"
+	"net/http"
 	"strconv"
 	"errors"
 )
@@ -17,8 +17,8 @@ type Handler struct {
 	User UserGetter
 }
 
+var ErrNotFound = errors.New("Not found")
 
-// more information
 // GET ME
 func (h *Handler) GetUser(res http.ResponseWriter, req *http.Request) {
 	userId, err := strconv.ParseInt(req.PathValue("id"), 10, 64)
@@ -29,7 +29,7 @@ func (h *Handler) GetUser(res http.ResponseWriter, req *http.Request) {
 
 	user, err := h.User.GetUserById(req.Context(), userId)
 	if err != nil {
-		if errors.Is(err, auth.ErrNotFound) {
+		if errors.Is(err, ErrNotFound) {
 			http.Error(res, "User not found", http.StatusNotFound)
 			return
 		}
