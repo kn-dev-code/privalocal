@@ -11,7 +11,7 @@ type Handler struct {
 
 // GET JOB HISTORY
 func (h *Handler) GetJobsHandler(res http.ResponseWriter, req *http.Request) {
-
+	
 }
 
 // POST NEW JOB

@@ -1,0 +1,58 @@
+name: Privalocal
+
+on:
+  push:
+    branches: ['main', 'master', 'develop']
+  pull_request: {branches: ['main', 'master']}
+
+
+# Server-Side
+jobs:
+  app:
+    runs_on: ubuntu_latest
+    defaults: 
+      run:
+        working_directory: src/client/privalocal/app
+    steps:
+      - name: Checking repository code
+        uses: actions/checkout@v6
+      
+      - name: Install PNPM
+        uses: pnpm/action-setup@v6
+        with:
+          version: 12.26.0
+          runtime: node@24
+          cache: true
+
+      - name: Install Database Dependencies
+        env: 
+          DATABASE_URL: 
+          DIRECT_URL: 
+
+      - name: Generate Prisma client 
+        env:
+          DATABASE_URL:
+          DIRECT_URL: 
+        run: pnpm exec prisma generate --schema=prisma/schema.prisma
+
+      - name: Check Prettier Format
+        run: pnpm dlx prettier --check .
+
+      - name: TypeScript Checking
+        run: pnpm exec tsc --noEmit
+      
+      - name: Configuring Go
+        uses: actions/setup-go@v5
+        with: 
+          go-version-file: 'go.mod'
+          cache: true
+      
+      - name: Run golangci-lint
+        uses: golangci/golangci-lint-action@v6
+        with:
+          version: latest
+
+
+
+    
+

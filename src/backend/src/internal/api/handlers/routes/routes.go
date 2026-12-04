@@ -3,7 +3,6 @@ package routes
 import (
 	"net/http"
 	"privalocal/internal/api/handlers/job/user"
-
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
