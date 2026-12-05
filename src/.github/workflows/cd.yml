@@ -9,10 +9,10 @@ on:
 # Server-Side
 jobs:
   app:
-    runs_on: ubuntu_latest
+    runs-on: ubuntu_latest
     defaults: 
       run:
-        working_directory: src/client/privalocal/app
+        working-directory: src/client/privalocal
     steps:
       - name: Checking repository code
         uses: actions/checkout@v6
