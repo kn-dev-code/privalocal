@@ -5,7 +5,7 @@ on:
     branches: ['main', 'master', 'develop']
   pull_request: {branches: ['main', 'master']}
 
-#
+# Regular push
 # Server-Side
 jobs:
   app:
