@@ -6,6 +6,7 @@ on:
   pull_request: {branches: ['main', 'master']}
 
 # Server-Side
+# Entering Env configs
 jobs:
   app:
     runs-on: ubuntu_latest
