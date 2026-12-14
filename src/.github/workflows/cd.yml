@@ -6,7 +6,6 @@ on:
   pull_request: {branches: ['main', 'master']}
 
 # Server-Side
-#Rendering
 jobs:
   app:
     runs-on: ubuntu_latest
