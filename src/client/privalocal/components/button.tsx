@@ -4,12 +4,10 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 type Variant = "primary" | "secondary" | "ghost" | "danger" | "ink";
 
 const variants: Record<Variant, string> = {
-  primary:
-    "bg-accent text-on-accent hover:bg-signal border-transparent",
+  primary: "bg-accent text-on-accent hover:bg-signal border-transparent",
   secondary:
     "bg-surface-lowest text-primary border-outline-variant hover:bg-surface-low",
-  ghost:
-    "bg-transparent text-secondary border-transparent hover:text-primary",
+  ghost: "bg-transparent text-secondary border-transparent hover:text-primary",
   danger:
     "bg-surface-lowest text-error border-error/40 hover:bg-error-container",
   ink: "bg-primary text-on-primary border-transparent hover:bg-primary-container",
@@ -44,7 +42,11 @@ export function Button({
 
   const buttonProps = props as ButtonAsButton;
   return (
-    <button type={buttonProps.type ?? "button"} className={classes} {...buttonProps}>
+    <button
+      type={buttonProps.type ?? "button"}
+      className={classes}
+      {...buttonProps}
+    >
       {children}
     </button>
   );

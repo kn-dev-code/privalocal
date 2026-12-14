@@ -34,11 +34,7 @@ export default function ProfilePage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button
-            variant="secondary"
-            onClick={onSignOut}
-            disabled={signingOut}
-          >
+          <Button variant="secondary" onClick={onSignOut} disabled={signingOut}>
             {signingOut ? "Signing out…" : "Sign out"}
           </Button>
           <Button
@@ -57,9 +53,7 @@ export default function ProfilePage() {
       <div className="mt-8 border-b border-outline-variant pb-6">
         <p className="text-xs text-on-surface-variant">Account email</p>
         <p className="mt-1 font-mono text-sm text-on-surface">
-          {isPending
-            ? "Loading…"
-            : (session?.user.email ?? "Not signed in")}
+          {isPending ? "Loading…" : (session?.user.email ?? "Not signed in")}
         </p>
         {session?.user.name ? (
           <>

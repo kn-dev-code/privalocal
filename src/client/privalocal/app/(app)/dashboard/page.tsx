@@ -9,9 +9,9 @@ export const metadata = {
 };
 
 export default function DashboardPage() {
-  const recent = mockJobs.filter((j) =>
-    ["completed", "failed"].includes(j.status),
-  ).slice(0, 3);
+  const recent = mockJobs
+    .filter((j) => ["completed", "failed"].includes(j.status))
+    .slice(0, 3);
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -26,7 +26,8 @@ export default function DashboardPage() {
         </div>
         <div className="flex items-center gap-3">
           <span className="rounded-[4px] border border-outline-variant px-2.5 py-1.5 text-xs text-secondary">
-            Preview: {mockAgent.connected ? "Agent Connected" : "Agent Disconnected"}
+            Preview:{" "}
+            {mockAgent.connected ? "Agent Connected" : "Agent Disconnected"}
           </span>
           <Button href="/tests/new">Run Test</Button>
         </div>

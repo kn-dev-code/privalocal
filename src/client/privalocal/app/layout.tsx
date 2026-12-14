@@ -28,7 +28,11 @@ export const metadata: Metadata = {
     "Load test private apps without exposing them. Outbound CLI agent, live metrics, AI insights.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
     <html
       lang="en"

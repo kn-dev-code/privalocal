@@ -1,10 +1,5 @@
-
 export type JobStatus =
-  | "queued"
-  | "running"
-  | "completed"
-  | "failed"
-  | "canceled";
+  "queued" | "running" | "completed" | "failed" | "canceled";
 
 export type Job = {
   id: string;

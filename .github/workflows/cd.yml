@@ -25,9 +25,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec prisma generate
         env:
-          # prisma generate does not need a live DB; placeholders satisfy config.
           DATABASE_URL: postgresql://user:pass@localhost:5432/privalocal
           DIRECT_URL: postgresql://user:pass@localhost:5432/privalocal
+      - run: pnpm exec prettier --check .
       - run: pnpm exec tsc --noEmit
       - run: pnpm run build
         env:

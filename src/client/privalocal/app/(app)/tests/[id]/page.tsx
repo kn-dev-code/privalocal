@@ -24,10 +24,7 @@ export default async function JobResultPage({
 
   return (
     <div className="mx-auto max-w-5xl">
-      <Link
-        href="/history"
-        className="text-sm text-accent hover:text-signal"
-      >
+      <Link href="/history" className="text-sm text-accent hover:text-signal">
         ← Back to history
       </Link>
 
@@ -70,9 +67,28 @@ export default async function JobResultPage({
         <h2 className="text-sm font-semibold text-primary">
           Latency over time (ms)
         </h2>
-        <svg viewBox="0 0 720 180" className="mt-4 h-44 w-full" role="img" aria-label="Latency chart">
-          <line x1="40" y1="20" x2="700" y2="20" stroke="#D0D4D9" strokeDasharray="4 4" />
-          <line x1="40" y1="80" x2="700" y2="80" stroke="#D0D4D9" strokeDasharray="4 4" />
+        <svg
+          viewBox="0 0 720 180"
+          className="mt-4 h-44 w-full"
+          role="img"
+          aria-label="Latency chart"
+        >
+          <line
+            x1="40"
+            y1="20"
+            x2="700"
+            y2="20"
+            stroke="#D0D4D9"
+            strokeDasharray="4 4"
+          />
+          <line
+            x1="40"
+            y1="80"
+            x2="700"
+            y2="80"
+            stroke="#D0D4D9"
+            strokeDasharray="4 4"
+          />
           <line x1="40" y1="140" x2="700" y2="140" stroke="#D0D4D9" />
           <polyline
             fill="none"
@@ -86,7 +102,14 @@ export default async function JobResultPage({
             strokeWidth="2"
             points="40,100 120,98 200,95 280,90 360,70 440,30 520,85 600,88 680,86"
           />
-          <line x1="440" y1="20" x2="440" y2="140" stroke="#BA1A1A" strokeDasharray="5 4" />
+          <line
+            x1="440"
+            y1="20"
+            x2="440"
+            y2="140"
+            stroke="#BA1A1A"
+            strokeDasharray="5 4"
+          />
           <text x="450" y="36" fill="#BA1A1A" fontSize="11">
             18s: 89.2 ms
           </text>
@@ -97,9 +120,28 @@ export default async function JobResultPage({
         <h2 className="text-sm font-semibold text-primary">
           Host CPU & RAM over time (%)
         </h2>
-        <svg viewBox="0 0 720 160" className="mt-4 h-40 w-full" role="img" aria-label="Host metrics chart">
-          <line x1="40" y1="20" x2="700" y2="20" stroke="#D0D4D9" strokeDasharray="4 4" />
-          <line x1="40" y1="80" x2="700" y2="80" stroke="#D0D4D9" strokeDasharray="4 4" />
+        <svg
+          viewBox="0 0 720 160"
+          className="mt-4 h-40 w-full"
+          role="img"
+          aria-label="Host metrics chart"
+        >
+          <line
+            x1="40"
+            y1="20"
+            x2="700"
+            y2="20"
+            stroke="#D0D4D9"
+            strokeDasharray="4 4"
+          />
+          <line
+            x1="40"
+            y1="80"
+            x2="700"
+            y2="80"
+            stroke="#D0D4D9"
+            strokeDasharray="4 4"
+          />
           <line x1="40" y1="130" x2="700" y2="130" stroke="#D0D4D9" />
           <polyline
             fill="none"

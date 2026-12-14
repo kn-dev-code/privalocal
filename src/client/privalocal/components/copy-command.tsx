@@ -45,7 +45,9 @@ export function TerminalBlock({
     <div className="overflow-hidden rounded-[4px] border border-outline-variant bg-primary-container text-inverse-on-surface">
       <div className="flex items-center justify-between border-b border-white/10 px-3 py-2 text-xs">
         <span className="text-secondary-container/80">{title}</span>
-        {subtitle ? <span className="font-mono text-signal">{subtitle}</span> : null}
+        {subtitle ? (
+          <span className="font-mono text-signal">{subtitle}</span>
+        ) : null}
       </div>
       <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-6 whitespace-pre-wrap">
         {lines.join("\n")}

@@ -41,7 +41,9 @@ export default function RunTestPage() {
             </select>
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-sm text-on-surface">Target URL</span>
+            <span className="mb-1.5 block text-sm text-on-surface">
+              Target URL
+            </span>
             <input
               defaultValue="http://localhost:3000/api/orders"
               className="w-full rounded-[4px] border border-outline-variant bg-surface-lowest px-3 py-2.5 font-mono text-sm"
@@ -51,7 +53,9 @@ export default function RunTestPage() {
 
         <div className="mt-4 grid gap-4 md:grid-cols-3">
           <label className="block">
-            <span className="mb-1.5 block text-sm text-on-surface">Duration</span>
+            <span className="mb-1.5 block text-sm text-on-surface">
+              Duration
+            </span>
             <select
               defaultValue="30"
               className="w-full rounded-[4px] border border-outline-variant bg-surface-lowest px-3 py-2.5 text-sm"
@@ -63,7 +67,9 @@ export default function RunTestPage() {
           </label>
 
           <div>
-            <span className="mb-1.5 block text-sm text-on-surface">Load mode</span>
+            <span className="mb-1.5 block text-sm text-on-surface">
+              Load mode
+            </span>
             <div className="flex overflow-hidden rounded-[4px] border border-outline-variant">
               <button
                 type="button"
@@ -106,7 +112,10 @@ export default function RunTestPage() {
           <p className="text-sm text-secondary">
             Persistent agent session — metrics stream live over WebSocket.
           </p>
-          <Button href={agentConnected ? "/tests/9482" : undefined} disabled={!agentConnected}>
+          <Button
+            href={agentConnected ? "/tests/9482" : undefined}
+            disabled={!agentConnected}
+          >
             ▶ Run Test
           </Button>
         </div>
@@ -131,7 +140,10 @@ export default function RunTestPage() {
             <span className="size-2 rounded-full bg-signal" aria-hidden />
             Streaming live metrics 18s / 30s
           </div>
-          <Link href="/tests/9482" className="text-sm text-accent hover:text-signal">
+          <Link
+            href="/tests/9482"
+            className="text-sm text-accent hover:text-signal"
+          >
             Open completed report →
           </Link>
         </div>
@@ -165,9 +177,28 @@ export default function RunTestPage() {
             <span>Live p95 latency sparkline (ms)</span>
             <span className="font-mono">0s – 18s</span>
           </div>
-          <svg viewBox="0 0 640 120" className="h-28 w-full" role="img" aria-label="Latency sparkline">
-            <line x1="0" y1="30" x2="640" y2="30" stroke="#D0D4D9" strokeDasharray="4 4" />
-            <line x1="0" y1="70" x2="640" y2="70" stroke="#D0D4D9" strokeDasharray="4 4" />
+          <svg
+            viewBox="0 0 640 120"
+            className="h-28 w-full"
+            role="img"
+            aria-label="Latency sparkline"
+          >
+            <line
+              x1="0"
+              y1="30"
+              x2="640"
+              y2="30"
+              stroke="#D0D4D9"
+              strokeDasharray="4 4"
+            />
+            <line
+              x1="0"
+              y1="70"
+              x2="640"
+              y2="70"
+              stroke="#D0D4D9"
+              strokeDasharray="4 4"
+            />
             <polyline
               fill="none"
               stroke="#EA580C"

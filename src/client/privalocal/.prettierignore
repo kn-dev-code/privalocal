@@ -1,0 +1,7 @@
+node_modules
+.next
+pnpm-lock.yaml
+pnpm-workspace.yaml
+prisma/migrations
+public
+DESIGN.md

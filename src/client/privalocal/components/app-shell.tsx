@@ -84,10 +84,38 @@ export function AppShell({
 function GridIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
-      <rect x="2" y="2" width="5" height="5" stroke="currentColor" strokeWidth="1.4" />
-      <rect x="9" y="2" width="5" height="5" stroke="currentColor" strokeWidth="1.4" />
-      <rect x="2" y="9" width="5" height="5" stroke="currentColor" strokeWidth="1.4" />
-      <rect x="9" y="9" width="5" height="5" stroke="currentColor" strokeWidth="1.4" />
+      <rect
+        x="2"
+        y="2"
+        width="5"
+        height="5"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+      <rect
+        x="9"
+        y="2"
+        width="5"
+        height="5"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+      <rect
+        x="2"
+        y="9"
+        width="5"
+        height="5"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+      <rect
+        x="9"
+        y="9"
+        width="5"
+        height="5"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
     </svg>
   );
 }
@@ -95,7 +123,12 @@ function GridIcon() {
 function PlayIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
-      <path d="M5 3.5v9l8-4.5-8-4.5Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+      <path
+        d="M5 3.5v9l8-4.5-8-4.5Z"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
@@ -109,8 +142,19 @@ function HistoryIcon() {
         strokeWidth="1.4"
         strokeLinecap="round"
       />
-      <path d="M8 5.5V8l1.8 1.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-      <path d="M2.5 4.5v2.5H5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M8 5.5V8l1.8 1.2"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+      <path
+        d="M2.5 4.5v2.5H5"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
@@ -119,7 +163,12 @@ function KeyIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
       <circle cx="6" cy="8" r="2.5" stroke="currentColor" strokeWidth="1.4" />
-      <path d="M8.2 8H14v2M12 8v2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      <path
+        d="M8.2 8H14v2M12 8v2"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }

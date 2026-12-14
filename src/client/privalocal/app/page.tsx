@@ -9,7 +9,9 @@ export default function LandingPage() {
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
         <Logo />
         <div className="flex items-center gap-5 text-sm">
-          <a href="#how-it-works" className="hidden text-secondary sm:inline">How it works</a>
+          <a href="#how-it-works" className="hidden text-secondary sm:inline">
+            How it works
+          </a>
           <Button href="/login" variant="ink" className="px-4">
             Sign in
           </Button>
@@ -31,7 +33,11 @@ export default function LandingPage() {
               <Button href="/login" className="px-5 py-2.5">
                 Get started →
               </Button>
-              <Button href="#how-it-works" variant="secondary" className="px-5 py-2.5">
+              <Button
+                href="#how-it-works"
+                variant="secondary"
+                className="px-5 py-2.5"
+              >
                 How it works
               </Button>
             </div>
@@ -76,12 +82,17 @@ export default function LandingPage() {
                 body: "Trigger load from the browser, watch live latency and CPU/RAM metrics, and review the AI performance report.",
               },
             ].map((step, index) => (
-              <div key={step.title} className="border-t border-outline-variant pt-5">
+              <div
+                key={step.title}
+                className="border-t border-outline-variant pt-5"
+              >
                 <p className="font-mono text-xs text-signal">0{index + 1}</p>
                 <h3 className="mt-3 text-base font-semibold text-primary">
                   {step.title}
                 </h3>
-                <p className="mt-2 text-sm leading-6 text-secondary">{step.body}</p>
+                <p className="mt-2 text-sm leading-6 text-secondary">
+                  {step.body}
+                </p>
               </div>
             ))}
           </div>
