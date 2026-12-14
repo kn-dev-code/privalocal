@@ -1,0 +1,62 @@
+name: Privalocal
+
+on:
+  push:
+    branches: ['main', 'master', 'develop']
+  pull_request: {branches: ['main', 'master']}
+
+# Server-Side
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    defaults: 
+      run:
+        working-directory: src/client/privalocal
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: 
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: src/client/privalocal/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec prisma generate
+        env:
+          # prisma generate does not need a live DB; placeholders satisfy config.
+          DATABASE_URL: postgresql://user:pass@localhost:5432/privalocal
+          DIRECT_URL: postgresql://user:pass@localhost:5432/privalocal
+      - run: pnpm exec tsc --noEmit
+      - run: pnpm run build
+        env:
+          DATABASE_URL: postgresql://user:pass@localhost:5432/privalocal
+          DIRECT_URL: postgresql://user:pass@localhost:5432/privalocal
+          BETTER_AUTH_SECRET: ci-build-secret-at-least-32-chars-long
+          BETTER_AUTH_URL: http://localhost:3000
+          NEXT_PUBLIC_URL: http://localhost:3000
+          GITHUB_CLIENT_ID: placeholder
+          GITHUB_CLIENT_SECRET: placeholder
+          GOOGLE_CLIENT_ID: placeholder
+          GOOGLE_CLIENT_SECRET: placeholder
+  
+  backend: 
+    runs-on: ubuntu-latest
+    defaults: 
+      run:
+        working-directory: src/backend/src
+    steps:
+       - uses: actions/checkout@v4
+       - uses: actions/setup-go@v5
+         with:
+          go-version-file: src/backend/src/go.mod
+          cache-dependency-path: src/backend/src/go.sum
+       - run: go test ./...
+       - run: go build -o /tmp/server ./cmd/server
+       - run: go build -o /tmp/privalocal ./cmd/privalocal
+
+
+
+    
+

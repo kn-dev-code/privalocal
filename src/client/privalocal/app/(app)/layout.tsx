@@ -1,6 +1,20 @@
 import { Suspense } from "react";
 import { AppShell } from "@/components/app-shell";
 import { mockAgent } from "@/lib/mock-data";
+import { requireSession } from "@/lib/session";
+
+async function AuthenticatedApp({ children }: { children: React.ReactNode }) {
+  await requireSession();
+
+  return (
+    <AppShell
+      agentConnected={mockAgent.connected}
+      hostname={mockAgent.hostname}
+    >
+      {children}
+    </AppShell>
+  );
+}
 
 export default function AuthenticatedLayout({
   children,
@@ -15,12 +29,7 @@ export default function AuthenticatedLayout({
         </div>
       }
     >
-      <AppShell
-        agentConnected={mockAgent.connected}
-        hostname={mockAgent.hostname}
-      >
-        {children}
-      </AppShell>
+      <AuthenticatedApp>{children}</AuthenticatedApp>
     </Suspense>
   );
 }

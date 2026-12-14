@@ -1,14 +1,26 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/button";
-import { mockTokens, mockUser } from "@/lib/mock-data";
+import { authClient } from "@/lib/auth-client";
+import { mockTokens } from "@/lib/mock-data";
 
 export default function ProfilePage() {
+  const router = useRouter();
+  const { data: session, isPending } = authClient.useSession();
   const [showModal, setShowModal] = useState(false);
   const [revealed, setRevealed] = useState(
     "pl_a8f3c91e0d2b4f67a1c8e9d0b3f4a5c6",
   );
+  const [signingOut, setSigningOut] = useState(false);
+
+  async function onSignOut() {
+    setSigningOut(true);
+    await authClient.signOut();
+    router.push("/login");
+    router.refresh();
+  }
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -21,19 +33,40 @@ export default function ProfilePage() {
             Manage credentials used by your local PRIVALOCAL CLI agent.
           </p>
         </div>
-        <Button
-          onClick={() => {
-            setRevealed(`pl_${crypto.randomUUID().replaceAll("-", "").slice(0, 32)}`);
-            setShowModal(true);
-          }}
-        >
-          Create token
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="secondary"
+            onClick={onSignOut}
+            disabled={signingOut}
+          >
+            {signingOut ? "Signing out…" : "Sign out"}
+          </Button>
+          <Button
+            onClick={() => {
+              setRevealed(
+                `pl_${crypto.randomUUID().replaceAll("-", "").slice(0, 32)}`,
+              );
+              setShowModal(true);
+            }}
+          >
+            Create token
+          </Button>
+        </div>
       </div>
 
       <div className="mt-8 border-b border-outline-variant pb-6">
         <p className="text-xs text-on-surface-variant">Account email</p>
-        <p className="mt-1 font-mono text-sm text-on-surface">{mockUser.email}</p>
+        <p className="mt-1 font-mono text-sm text-on-surface">
+          {isPending
+            ? "Loading…"
+            : (session?.user.email ?? "Not signed in")}
+        </p>
+        {session?.user.name ? (
+          <>
+            <p className="mt-4 text-xs text-on-surface-variant">Name</p>
+            <p className="mt-1 text-sm text-on-surface">{session.user.name}</p>
+          </>
+        ) : null}
       </div>
 
       <div className="mt-2 overflow-x-auto">

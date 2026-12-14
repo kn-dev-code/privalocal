@@ -9,10 +9,7 @@ export default function LandingPage() {
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
         <Logo />
         <div className="flex items-center gap-5 text-sm">
-          <a href="#how-it-works" className="text-secondary hover:text-primary">
-            How it works
-          </a>
-          <span className="hidden text-secondary sm:inline">View docs</span>
+          <a href="#how-it-works" className="hidden text-secondary sm:inline">How it works</a>
           <Button href="/login" variant="ink" className="px-4">
             Sign in
           </Button>
@@ -35,7 +32,7 @@ export default function LandingPage() {
                 Get started →
               </Button>
               <Button href="#how-it-works" variant="secondary" className="px-5 py-2.5">
-                View docs
+                How it works
               </Button>
             </div>
           </div>
