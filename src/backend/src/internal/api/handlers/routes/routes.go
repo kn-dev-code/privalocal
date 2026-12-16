@@ -9,19 +9,11 @@ import (
 
 
 func JobRouter(pool *pgxpool.Pool) *http.ServeMux {
+	h := &user.Handler{Pool: pool}
 	mux := http.NewServeMux()
-
-	userHandler := user.Handler{
-		Store: pool,
-	}
-	// GET JOBS FOR USER
-	mux.HandleFunc("GET /job/get-jobs", userHandler.GetJobsHandler)
-	// POST JOB FOR USER	
-	mux.HandleFunc("POST /job/new-job", userHandler.NewJobHandler)
-	// UPDATE JOB FOR USER
-	mux.HandleFunc("PATCH /job/update-job/{id}", userHandler.UpdateJobHandler)
-	// DELETE JOB FOR USER
-	mux.HandleFunc("DELETE /job/delete-job/{id}", userHandler.DeleteJobHandler)
+	
+	mux.HandleFunc("GET /internal/job/{id}", h.GetJobSpec)
+	mux.HandleFunc("POST /internal/jobs{id}/results", h.SendJobMetrics)
 
 	return mux
 }

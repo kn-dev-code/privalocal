@@ -14,6 +14,7 @@ const (
 
 type JobConfig struct {
     Method      string `json:"method"`
+    TargetUrl   string `json:"target_url"`
     DurationSec int    `json:"duration_sec"`
     RPS         int    `json:"rps,omitempty"`
     Concurrency int    `json:"concurrency,omitempty"`
@@ -21,7 +22,7 @@ type JobConfig struct {
 
 type Job struct {
     ID         int64      `json:"id"          db:"id"`
-    UserID     int64      `json:"-"           db:"user_id"`
+    UserID     string      `json:"-"           db:"user_id"`
     Target     string     `json:"target"      db:"target"`
     Config     JobConfig  `json:"config"      db:"config"`
     Status     JobStatus  `json:"status"      db:"status"`
