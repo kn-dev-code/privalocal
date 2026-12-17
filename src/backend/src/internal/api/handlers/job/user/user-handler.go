@@ -71,7 +71,7 @@ func (h *Handler) GetJobSpec(res http.ResponseWriter, req *http.Request) {
 	}
 	}
 
-
+// Dialing connections
 // POST job metrics to user
 func (h *Handler) SendJobMetrics(res http.ResponseWriter, req *http.Request) {
 	
