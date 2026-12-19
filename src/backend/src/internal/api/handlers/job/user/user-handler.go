@@ -1,17 +1,19 @@
 package user
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
+	"log"
 	"net/http"
 	"privalocal/internal/store/jobs"
 	"strconv"
+	"strings"
+	"time"
+
+	"github.com/coder/websocket"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/coder/websocket"
-	"context"
-	"time"
-	"log"
 )
 
 type Handler struct {
@@ -33,23 +35,37 @@ func (h *Handler) GetJobSpec(res http.ResponseWriter, req *http.Request) {
 		return
 	}
 
+	}
+func (h *Handler) SendJobMetrics(res http.ResponseWriter, req *http.Request) {
+	// Check if user is authenticated
+	userId, ok := req.Context().Value("userId").(string)
+
+	if !ok || userId == "" {
+		http.Error(res, "Unauthenticated", http.StatusUnauthorized)
+		return
+	}
+
+	// Check existing job id
+	idStr := req.PathValue("id")
+	jobId, err := strconv.ParseInt(idStr, 10, 64)
+	if err != nil || jobId <= 0 {
+		http.Error(res, "Invalid job id", http.StatusBadRequest)
+		return
+	}
+
 	const q = `
-	SELECT id, user_id, target, error, created_at, started_at, finished_at
+	SELECT id, user_id, target, config, status, error, created_at, started_at, finished_at
 	FROM jobs
-	WHERE id = $1 AND user_id = $2`
+	WHERE id = $1 AND user_id = $2 AND target = $3 AND config = $4
+	`
 
 	var job jobs.Job
-	err = h.Pool.QueryRow(req.Context(), q, jobID, userID).Scan(
-		&job.ID,
-		&job.UserID,
-		&job.Target,
-		&job.Status,
-		&job.Error,
-		&job.CreatedAt,
-		&job.StartedAt,
-		&job.FinishedAt,
+	err = h.Pool.QueryRow(req.Context(), q, jobId, userId).Scan(
+		// Grab mem addresses fields from User: 
+		// 
+		// &job.
 	)
-
+	
 	if errors.Is(err, pgx.ErrNoRows) {
 		http.Error(res, "Job not found", http.StatusNotFound)
 		return
@@ -60,20 +76,22 @@ func (h *Handler) GetJobSpec(res http.ResponseWriter, req *http.Request) {
 		return
 	}
 
+	// Building web socket connection
+	conn, err := websocket.Accept(res, req, nil)
+	if err != nil {
+		http.Error(res, "Websocket error", http.StatusBadRequest)
+		return
+	}
+
+	defer conn.CloseNow()
+
+	// Websocket operation
+	for {
+		ctx, cancelConn := context.WithTimeout(ctx, 60*time.Second)
+		conn, _, err := websocket.Dial(ctx, url, nil)
+
+	}
+
 	res.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(res).Encode(job)
-
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-	connection, resp, err := websocket.Dial(ctx, "wss://relay.privalocal.dev:443", nil)
-	if err != nil {
-		log.Fatal("Connection Failed: ")
-	}
-	}
-// Response
-// Dialing connections
-// POST job metrics to user
-func (h *Handler) SendJobMetrics(res http.ResponseWriter, req *http.Request) {
-	
-
 }
