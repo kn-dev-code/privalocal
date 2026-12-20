@@ -53,6 +53,13 @@ func (h *Handler) SendJobMetrics(res http.ResponseWriter, req *http.Request) {
 		return
 	}
 
+	jobStatus := req.PathValue("status")
+	if err != nil {
+		if jobStatus != "queued" {
+			http.Error(res, "Status is already running, or not queued", http.StatusBadRequest)
+		}
+	}
+
 	const q = `
 	SELECT id, user_id, target, config, status, error, created_at, started_at, finished_at
 	FROM jobs
@@ -60,7 +67,7 @@ func (h *Handler) SendJobMetrics(res http.ResponseWriter, req *http.Request) {
 	`
 
 	var job jobs.Job
-	err = h.Pool.QueryRow(req.Context(), q, jobId, userId).Scan(
+	err = h.Pool.QueryRow(req.Context(), q, jobId, userId, ).Scan(
 		// Grab mem addresses fields from User: 
 		// 
 		// &job.
