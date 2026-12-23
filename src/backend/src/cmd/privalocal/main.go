@@ -27,7 +27,7 @@ func websocketConnection(req *http.Request, res http.ResponseWriter) {
 	promptInput, err := 
 
 
-
+// Working on 
 
 	if err != nil {
 		http.Error(res, "Websocket error", http.StatusBadGateway)
