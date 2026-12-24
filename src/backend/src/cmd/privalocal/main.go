@@ -14,7 +14,7 @@ import (
 
 
 func websocketConnection(req *http.Request, res http.ResponseWriter) {
-
+// more
 	// Sleep or cancel websocket server if time expires
 	ctx, cancel := context.WithTimeout(req.Context(), time.Second*60)
 	defer cancel()
