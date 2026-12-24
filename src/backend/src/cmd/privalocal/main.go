@@ -1,40 +1,51 @@
-package privalocal
+package main
 
 import (
 	"context"
 	"net/http"
 	"time"
+	"log"
 	"github.com/coder/websocket"
-	"golang.org/x/term"
-	"fmt"
 	"os"
-	"strings"
+	"bufio"
+	"fmt"
 )
 
 
 
-func websocketConnection(req *http.Request, res http.ResponseWriter) {
-// more
-	// Sleep or cancel websocket server if time expires
-	ctx, cancel := context.WithTimeout(req.Context(), time.Second*60)
-	defer cancel()
-	connection, _ , err := websocket.Dial(ctx, "wss://relay.privalocal.dev:443", nil)
-	fmt.Print("====== Hi! Welcome to Privalocal!")
-	fmt.Print("\n")
-	fmt.Print("Please enter the commands below:")
-	fmt.Print("\n")
-	fmt.Print("privalocal login\nAPI Key \nprivalocal connect --allow localhost:3000")
-	promptInput, err := 
-
-
-// Working on 
+func main() {
+	ctx := context.Background()
+	conn, _,  err := websocket.Dial(ctx, "ws://localhost:8080/agent/connect", &websocket.DialOptions{
+		HTTPHeader: http.Header{
+			"Authorization": []string{"Bearer test-token"},
+		},
+	})
 
 	if err != nil {
-		http.Error(res, "Websocket error", http.StatusBadGateway)
-		return
+		log.Fatalf("dial: %v", err)
 	}
-	defer connection.CloseNow()
 
-	connection.Close(websocket.StatusNormalClosure, "")
+	defer conn.CloseNow()
+
+	log.Println("connected... type your api token and press enter (ctrl+c to quit)")
+	in := bufio.NewScanner(os.Stdin)
+	for in.Scan() {
+		msg := in.Text()
+		
+		writeCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+		err := conn.Write(writeCtx, websocket.MessageText, []byte(msg))
+		cancel()
+		if err != nil {
+			log.Fatalf("write: %v", err)
+		}
+
+		readCtx, cancelRead := context.WithTimeout(ctx, 5*time.Second)
+		_,data,err := conn.Read(readCtx)
+		cancelRead()
+		if err != nil {
+			log.Fatalf("read: %v", err)
+		}
+		fmt.Printf("server: %s\n", data)
+	}
 
 }
