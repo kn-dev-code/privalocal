@@ -49,5 +49,5 @@ func agentConnect(res http.ResponseWriter, req *http.Request) {
 			log.Printf("write: %v", err)
 			return
 	}
-}
+ }
 }
