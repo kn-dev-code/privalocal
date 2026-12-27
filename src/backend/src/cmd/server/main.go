@@ -21,7 +21,7 @@ func main() {
 		Handler: mux,
 		ReadHeaderTimeout: 5 * time.Second,
 	}
-	log.Println("Server is listening on: %s", server.Addr)
+	log.Printf("Server is listening on: %s", server.Addr)
 	log.Fatal(server.ListenAndServe())
 
 }

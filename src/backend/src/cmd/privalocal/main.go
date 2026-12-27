@@ -5,14 +5,40 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"net/http"
 	"os"
 	"strings"
-	"time"
-	"net/http"
+
 	"github.com/coder/websocket"
 )
 
 func main() {
+	in := bufio.NewScanner(os.Stdin)
+	var rawToken string 
+	count := 0
+
+	fmt.Println("Type your API token (starts with pl_) and press Enter:")
+
+	for in.Scan() {
+		input := strings.TrimSpace(in.Text())
+		if !strings.HasPrefix(input, "pl_") {
+			count++
+			if count >= 3 {
+				fmt.Println("Too many invalid attempts. Exiting.")
+				return
+			}
+			fmt.Printf("Incorrect token notation (%d/3). Must start with 'pl_'. Try again:\n", count)
+			continue
+		}
+
+		rawToken = input
+		break
+	}
+
+	if rawToken == "" {
+		return 
+	}
+
 	ctx := context.Background()
 	conn, _, err := websocket.Dial(ctx, "ws://localhost:8080/agent/connect", &websocket.DialOptions{
 		HTTPHeader: http.Header{
@@ -20,42 +46,26 @@ func main() {
 		},
 	})
 	if err != nil {
-		log.Fatalf("dial: %v", err)
+		log.Fatalf("Failed to connect (check if token is valid): %v", err)
 	}
 	defer conn.CloseNow()
 
-	fmt.Println("Connected! Type your API token (starts with pl_) and press Enter:")
-	in := bufio.NewScanner(os.Stdin)
-	count := 0
+	fmt.Println("Authenticated and connected! Type a prompt for the agent:")
 
 	for in.Scan() {
-		msg := strings.TrimSpace(in.Text())
-		if !strings.HasPrefix(msg, "pl_") {
-			count++
-			if count >= 3 {
-				fmt.Println("Too many invalid attempts. Closing connection.")
-				conn.Close(websocket.StatusNormalClosure, "max retries exceeded")
-				return
-			}
-			fmt.Printf("Incorrect token notation (%d/3). Must start with 'pl_'. Try again:\n", count)
+		prompt := strings.TrimSpace(in.Text())
+		if prompt == "" {
 			continue
 		}
 
-		writeCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
-		err := conn.Write(writeCtx, websocket.MessageText, []byte(msg))
-		cancel()
-		if err != nil {
+		if err := conn.Write(ctx, websocket.MessageText, []byte(prompt)); err != nil {
 			log.Fatalf("write: %v", err)
 		}
 
-		readCtx, cancelRead := context.WithTimeout(ctx, 5*time.Second)
-		_, data, err := conn.Read(readCtx)
-		cancelRead()
+		_, reply, err := conn.Read(ctx)
 		if err != nil {
 			log.Fatalf("read: %v", err)
 		}
-
-		fmt.Printf("server: %s\n", data)
-		break 
+		fmt.Printf("Agent: %s\n", reply)
 	}
 }
