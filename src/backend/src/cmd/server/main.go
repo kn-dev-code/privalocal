@@ -1,9 +1,12 @@
 package main
 
 import (
-	"net/http"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"log"
+	"net/http"
+	"strings"
 	"time"
 	"github.com/coder/websocket"
 )
@@ -31,23 +34,50 @@ func agentConnect(res http.ResponseWriter, req *http.Request) {
 		return
 	}
 	defer conn.CloseNow()
-	log.Println("agent connected...")
+	log.Println("agent connected, waiting for auth token...")
 
-	for {
-		ctx := req.Context()
-		_, data, err := conn.Read(ctx)
-		if err != nil {
-			log.Printf("agent disconnected: %v", err)
-			return
-		}
-		log.Printf("from agent: %s", data)
+	ctx := context.Background()
+	readCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
+	_, data, err := conn.Read(readCtx)
+	cancel()
+	if err != nil {
+		log.Printf("auth read failed: %v", err)
+		return
+	}
 
-		writeCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
-		err = conn.Write(writeCtx, websocket.MessageText, []byte("ack: "+string(data)))
-		cancel()
+	rawToken := strings.TrimSpace(string(data))
+	if !strings.HasPrefix(rawToken, "pl_") {
+		conn.Close(websocket.StatusPolicyViolation, "Invalid token format")
+		return
+	}
+
+	sum := sha256.Sum256([]byte(rawToken))
+	hashedToken := hex.EncodeToString(sum[:])
+
+	log.Printf("Authenticated token hash: %s", hashedToken)
+
+		writeCtx, cancelWrite := context.WithTimeout(ctx, 5*time.Second)
+		err = conn.Write(writeCtx, websocket.MessageText, []byte("authenticated"))
+		cancelWrite()
 		if err != nil {
 			log.Printf("write: %v", err)
 			return
 	}
+
+	for {
+		_, msg, err := conn.Read(ctx)
+		if err != nil {
+			log.Printf("agent disconnected: %v", err)
+			return
+		}
+		log.Printf("from agent: %s", msg)
+
+		wCtx, wCancel := context.WithTimeout(ctx, 5*time.Second)
+		err = conn.Write(wCtx, websocket.MessageText, []byte("ack: "+string(msg)))
+		wCancel()
+		if err != nil {
+			log.Printf("write: %v", err)
+			return
+		}
+	}
  }
-}
