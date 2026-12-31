@@ -26,7 +26,6 @@ func main() {
 
 }
 
-
 func agentConnect(res http.ResponseWriter, req *http.Request) {
 	conn, err := websocket.Accept(res, req, nil)
 	if err != nil {

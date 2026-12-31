@@ -21,13 +21,13 @@ func main() {
 
 	for in.Scan() {
 		input := strings.TrimSpace(in.Text())
-		if !strings.HasPrefix(input, "pl_") {
+		if !strings.HasPrefix(input, "pl_") || len(input) != 35  {
 			count++
 			if count >= 3 {
 				fmt.Println("Too many invalid attempts. Exiting.")
 				return
 			}
-			fmt.Printf("Incorrect token notation (%d/3). Must start with 'pl_'. Try again:\n", count)
+			fmt.Printf("Incorrect token notation or length (%d/3). Must start with 'pl_' or length of 35. Try again:\n", count)
 			continue
 		}
 
@@ -69,4 +69,3 @@ func main() {
 		fmt.Printf("Agent: %s\n", reply)
 	}
 }
-// working 
