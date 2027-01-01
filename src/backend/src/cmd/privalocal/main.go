@@ -10,48 +10,62 @@ import (
 	"strings"
 
 	"github.com/coder/websocket"
+	"golang.org/x/term"
 )
 
-func main() {
-	in := bufio.NewScanner(os.Stdin)
-	var rawToken string 
-	count := 0
+const (
+	tokenPrefix    = "pl_"
+	minTokenLength = 20
+	maxAttempts    = 3
+)
 
-	fmt.Println("Type your API token (starts with pl_) and press Enter:")
-
-	for in.Scan() {
-		input := strings.TrimSpace(in.Text())
-		if !strings.HasPrefix(input, "pl_") || len(input) != 35  {
-			count++
-			if count >= 3 {
-				fmt.Println("Too many invalid attempts. Exiting.")
-				return
-			}
-			fmt.Printf("Incorrect token notation or length (%d/3). Must start with 'pl_' or length of 35. Try again:\n", count)
-			continue
-		}
-
-		rawToken = input
-		break
+func readToken() (string, error) {
+	fd := int(os.Stdin.Fd())
+	if !term.IsTerminal(fd) {
+		return "", fmt.Errorf("stdin is not a terminal; cannot prompt for token securely")
 	}
 
-	if rawToken == "" {
-		return 
+	for attempt := 1; attempt <= maxAttempts; attempt++ {
+		fmt.Printf("API token (starts with %s, input hidden): ", tokenPrefix)
+		raw, err := term.ReadPassword(fd)
+		fmt.Println()
+		if err != nil {
+			return "", fmt.Errorf("read token: %w", err)
+		}
+
+		input := strings.TrimSpace(string(raw))
+		if strings.HasPrefix(input, tokenPrefix) && len(input) >= minTokenLength {
+			return input, nil
+		}
+		fmt.Printf("Invalid token format (%d/%d). Must start with '%s'.\n", attempt, maxAttempts, tokenPrefix)
+	}
+	return "", fmt.Errorf("too many invalid attempts")
+}
+
+func main() {
+	rawToken, err := readToken()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
 	}
 
 	ctx := context.Background()
-	conn, _, err := websocket.Dial(ctx, "ws://localhost:8080/agent/connect", &websocket.DialOptions{
+	conn, resp, err := websocket.Dial(ctx, "ws://localhost:8080/agent/connect", &websocket.DialOptions{
 		HTTPHeader: http.Header{
 			"Authorization": []string{"Bearer " + rawToken},
 		},
 	})
 	if err != nil {
-		log.Fatalf("Failed to connect (check if token is valid): %v", err)
+		if resp != nil && resp.StatusCode == http.StatusUnauthorized {
+			log.Fatal("Failed to connect: invalid or revoked token")
+		}
+		log.Fatalf("Failed to connect: %v", err)
 	}
 	defer conn.CloseNow()
 
 	fmt.Println("Authenticated and connected! Type a prompt for the agent:")
 
+	in := bufio.NewScanner(os.Stdin)
 	for in.Scan() {
 		prompt := strings.TrimSpace(in.Text())
 		if prompt == "" {

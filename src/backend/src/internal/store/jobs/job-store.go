@@ -21,7 +21,7 @@ type JobConfig struct {
 }
 
 type Job struct {
-    ID         int64      `json:"id"          db:"id"`
+    ID         string     `json:"id"          db:"id"`
     UserID     string      `json:"-"           db:"user_id"`
     Target     string     `json:"target"      db:"target"`
     Config     JobConfig  `json:"config"      db:"config"`
@@ -43,7 +43,7 @@ type LatencySummary struct {
     AvgTLSMs  float64 `json:"avg_tls_ms"`
 }
 type JobResult struct {
-    JobID       int64          `json:"job_id"       db:"job_id"`
+    JobID       string         `json:"job_id"       db:"job_id"`
     Summary     LatencySummary `json:"summary"      db:"summary"`
     Timeseries  []SecondBucket `json:"timeseries"   db:"timeseries"`
     HostMetrics []HostSample   `json:"host_metrics" db:"host_metrics"`

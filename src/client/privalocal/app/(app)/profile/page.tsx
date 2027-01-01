@@ -1,19 +1,54 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/button";
 import { authClient } from "@/lib/auth-client";
-import { mockTokens } from "@/lib/mock-data";
+import {
+  type ApiTokenRow,
+  createApiToken,
+  listApiTokens,
+  revokeApiToken,
+} from "./actions";
 
 export default function ProfilePage() {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
   const [showModal, setShowModal] = useState(false);
-  const [revealed, setRevealed] = useState(
-    "pl_a8f3c91e0d2b4f67a1c8e9d0b3f4a5c6",
-  );
+  const [revealed, setRevealed] = useState("");
+  const [tokens, setTokens] = useState<ApiTokenRow[]>([]);
+  const [creating, setCreating] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+
+  const refreshTokens = useCallback(async () => {
+    setTokens(await listApiTokens());
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void listApiTokens().then((rows) => {
+      if (active) setTokens(rows);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function onCreateToken() {
+    setCreating(true);
+    try {
+      setRevealed(await createApiToken());
+      setShowModal(true);
+      await refreshTokens();
+    } finally {
+      setCreating(false);
+    }
+  }
+
+  async function onRevoke(id: string) {
+    await revokeApiToken(id);
+    await refreshTokens();
+  }
 
   async function onSignOut() {
     setSigningOut(true);
@@ -37,15 +72,8 @@ export default function ProfilePage() {
           <Button variant="secondary" onClick={onSignOut} disabled={signingOut}>
             {signingOut ? "Signing out…" : "Sign out"}
           </Button>
-          <Button
-            onClick={() => {
-              setRevealed(
-                `pl_${crypto.randomUUID().replaceAll("-", "").slice(0, 32)}`,
-              );
-              setShowModal(true);
-            }}
-          >
-            Create token
+          <Button onClick={onCreateToken} disabled={creating}>
+            {creating ? "Creating…" : "Create token"}
           </Button>
         </div>
       </div>
@@ -68,37 +96,47 @@ export default function ProfilePage() {
           <thead>
             <tr className="border-b border-outline-variant text-xs font-medium text-on-surface-variant">
               <th className="py-3 font-medium">Prefix</th>
-              <th className="px-3 py-3 font-medium">Label</th>
+              <th className="px-3 py-3 font-medium">Last used</th>
               <th className="px-3 py-3 font-medium">Created</th>
               <th className="px-3 py-3 font-medium">State</th>
               <th className="py-3 text-right font-medium">Action</th>
             </tr>
           </thead>
           <tbody>
-            {mockTokens.map((token) => (
+            {tokens.map((token) => (
               <tr
                 key={token.id}
                 className="border-b border-outline-variant/80 last:border-b-0"
               >
-                <td className="py-3.5 font-mono text-[13px]">{token.prefix}</td>
-                <td className="px-3 py-3.5 text-sm">{token.label}</td>
+                <td className="py-3.5 font-mono text-[13px]">
+                  {token.prefix}…
+                </td>
                 <td className="px-3 py-3.5 text-sm text-on-surface-variant">
-                  {token.createdLabel}
+                  {token.lastUsedAt
+                    ? new Date(token.lastUsedAt).toLocaleString()
+                    : "Never"}
+                </td>
+                <td className="px-3 py-3.5 text-sm text-on-surface-variant">
+                  {new Date(token.createdAt).toLocaleString()}
                 </td>
                 <td className="px-3 py-3.5">
                   <span
                     className={`inline-flex rounded-[4px] px-2 py-0.5 text-[11px] font-semibold ${
-                      token.state === "active"
+                      !token.revoked
                         ? "bg-success-container text-on-success-container"
                         : "bg-secondary-container text-secondary"
                     }`}
                   >
-                    {token.state === "active" ? "Active" : "Revoked"}
+                    {token.revoked ? "Revoked" : "Active"}
                   </span>
                 </td>
                 <td className="py-3.5 text-right">
-                  {token.state === "active" ? (
-                    <Button variant="danger" className="px-3 py-1.5 text-xs">
+                  {!token.revoked ? (
+                    <Button
+                      variant="danger"
+                      className="px-3 py-1.5 text-xs"
+                      onClick={() => onRevoke(token.id)}
+                    >
                       Revoke
                     </Button>
                   ) : (

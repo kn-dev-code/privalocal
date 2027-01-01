@@ -16,6 +16,8 @@ model User {
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
+  apiTokens     ApiToken[]
+  jobs          Job[]
 
   @@unique([email])
   @@map("user")
@@ -67,4 +69,47 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+model ApiToken {
+  id          String    @id @default(cuid())
+  userId      String    @map("user_id")
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenPrefix String    @map("token_prefix")
+  tokenHash   String    @unique @map("token_hash")
+  lastUsedAt  DateTime? @map("last_used_at")
+  revokedAt   DateTime? @map("revoked_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("api_token")
+}
+
+model Job {
+  id         String     @id @default(cuid())
+  userId     String     @map("user_id")
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  target     String
+  config     Json
+  status     String     @default("queued")
+  error      String?
+  createdAt  DateTime   @default(now()) @map("created_at")
+  startedAt  DateTime?  @map("started_at")
+  finishedAt DateTime?  @map("finished_at")
+  result     JobResult?
+
+  @@index([userId, createdAt])
+  @@map("job")
+}
+
+model JobResult {
+  id          String   @id @default(cuid())
+  jobId       String   @unique @map("job_id")
+  job         Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  summary     Json
+  timeseries  Json
+  hostMetrics Json     @map("host_metrics")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("job_result")
 }
