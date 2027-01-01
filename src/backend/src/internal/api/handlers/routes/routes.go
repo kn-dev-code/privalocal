@@ -14,6 +14,7 @@ func JobRouter(pool *pgxpool.Pool) *http.ServeMux {
 	
 	mux.HandleFunc("GET /internal/job/{id}", h.GetJobSpec)
 	mux.HandleFunc("POST /internal/jobs{id}/results", h.SendJobMetrics)
+	mux.HandleFunc("GET /internal/token", h.)
 
 	return mux
 }
